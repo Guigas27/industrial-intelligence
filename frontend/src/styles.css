@@ -1,0 +1,76 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #172b3e;
+  background: #f3f6f9;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+.app-shell { min-height: 100vh; display: flex; }
+.sidebar {
+  width: 248px; flex-shrink: 0; background: #10283f; color: #eaf2f8;
+  padding: 28px 20px; display: flex; flex-direction: column;
+}
+.brand-mark {
+  width: 42px; height: 42px; border: 1px solid #5da7c8; border-radius: 12px;
+  display: grid; place-items: center; color: #8dd1ed; font-weight: 800; letter-spacing: -1px;
+}
+.brand-name { margin-top: 13px; font-size: 19px; font-weight: 700; line-height: 1.15; }
+.sidebar-caption, .eyebrow { font-size: 10px; font-weight: 800; letter-spacing: 1.6px; }
+.sidebar-caption { color: #8fa8bc; margin: 34px 0 12px; }
+nav { display: grid; gap: 7px; }
+nav a { color: #b9c9d6; text-decoration: none; padding: 11px 12px; border-radius: 8px; font-size: 13px; }
+nav a.active, nav a:hover { color: white; background: #24445f; }
+.sidebar-footer { margin-top: auto; color: #8fa8bc; font-size: 11px; padding-top: 30px; }
+.content { flex: 1; max-width: 1500px; margin: 0 auto; padding: 34px 42px 24px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+.eyebrow { color: #668198; margin: 0 0 8px; }
+h1 { font-size: 27px; margin: 0; letter-spacing: -0.8px; }
+.status-pill, .muted-tag { font-size: 11px; border-radius: 20px; padding: 7px 11px; background: #e4edf3; color: #45647c; }
+.welcome {
+  background: linear-gradient(115deg, #173a57, #245d7b); color: white; border-radius: 16px;
+  padding: 30px 34px; display: flex; justify-content: space-between; align-items: center; overflow: hidden;
+}
+.eyebrow.light { color: #a9d5e8; }
+.welcome h2 { font-size: clamp(23px, 3vw, 34px); line-height: 1.15; margin: 0 0 12px; letter-spacing: -1px; }
+.welcome p:last-child { color: #d0e0ea; font-size: 13px; margin: 0; }
+.welcome-symbol { font-size: 88px; font-weight: 900; color: #ffffff18; padding: 0 24px; }
+.section-heading { margin: 30px 0 14px; }
+.section-heading h2 { font-size: 17px; margin: 0 0 5px; }
+.section-heading p { color: #738493; font-size: 12px; margin: 0; }
+.metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.metric-card, .panel { background: white; border: 1px solid #e3eaf0; border-radius: 12px; }
+.metric-card { padding: 18px; min-height: 130px; }
+.metric-card p { color: #667b8c; font-size: 12px; margin: 0 0 15px; }
+.metric-card strong { display: block; font-size: 27px; color: #1c3d57; }
+.metric-card span { display: block; color: #9aa8b3; font-size: 10px; margin-top: 8px; }
+.lower-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; margin-top: 16px; }
+.panel { min-height: 250px; padding: 19px; }
+.panel-heading { display: flex; justify-content: space-between; align-items: center; }
+.panel-heading h3 { margin: 0; font-size: 14px; }
+.muted-tag { background: #f1f4f6; color: #8796a1; }
+.empty-state { min-height: 175px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
+.empty-state.compact { min-height: 175px; }
+.empty-icon { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #eaf2f6; color: #36718f; margin-bottom: 10px; }
+.empty-state strong { font-size: 12px; }
+.empty-state p { color: #8796a1; font-size: 11px; line-height: 1.5; max-width: 330px; }
+footer { color: #9aa8b3; font-size: 10px; margin-top: 25px; text-align: right; }
+@media (max-width: 950px) {
+  .sidebar { width: 205px; }
+  .content { padding: 28px 24px; }
+  .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .app-shell { display: block; }
+  .sidebar { width: 100%; padding: 16px; }
+  .brand-mark { display: none; }
+  .brand-name { margin: 0 0 12px; }
+  .sidebar-caption, .sidebar-footer { display: none; }
+  nav { display: flex; overflow-x: auto; }
+  nav a { white-space: nowrap; }
+  .content { padding: 22px 15px; }
+  .welcome { padding: 24px; }
+  .welcome-symbol { display: none; }
+  .lower-grid { grid-template-columns: 1fr; }
+}
