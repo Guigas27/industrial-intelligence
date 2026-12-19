@@ -1,6 +1,6 @@
 # ADR-003 — Papéis e permissões
 
-- **Status:** Proposta — pendente de aprovação
+- **Status:** Aprovada em 2026-12-19 (Guilherme Costa de Almeida)
 - **Origem:** Auditoria Técnica, achados API-01, BD-11; decisão DEC-03
 
 ## Contexto

@@ -1,6 +1,6 @@
 # ADR-002 — Organização ativa
 
-- **Status:** Proposta — pendente de aprovação
+- **Status:** Aprovada em 2026-12-19 (Guilherme Costa de Almeida)
 - **Origem:** Auditoria Técnica, achados MT-01, BD-09; decisão DEC-02
 
 ## Contexto

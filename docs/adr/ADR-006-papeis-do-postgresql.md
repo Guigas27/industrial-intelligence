@@ -1,6 +1,6 @@
 # ADR-006 — Papéis do PostgreSQL
 
-- **Status:** Proposta — pendente de aprovação
+- **Status:** Aprovada em 2026-12-19 (Guilherme Costa de Almeida)
 - **Origem:** Auditoria Técnica, achados INF-01, BD-16, MT-02; decisão DEC-13
 - **Implementado em:** `infrastructure/postgres/roles.sql` e migration 0002
 

@@ -1,6 +1,6 @@
 # ADR-001 — Baseline do banco de dados
 
-- **Status:** Proposta — pendente de aprovação
+- **Status:** Aprovada em 2026-12-19 (Guilherme Costa de Almeida)
 - **Origem:** Auditoria Técnica, achados BD-01, BD-09, BD-11, BD-15, DOC-01; decisões DEC-01 e DEC-16
 - **Implementado em:** `backend/migrations/sql/0001_baseline_schema.sql`, `0002_rls_roles_grants.sql`
 
@@ -33,7 +33,7 @@ Entram nas migrations 0003+ quando as respectivas decisões forem aprovadas.
 
 ## Confirmação pendente
 O arquivo SQL do Dicionário não estava no repositório. O baseline usa o esquema de 17 entidades que
-acompanha o Dicionário v1, com as alterações acima. **Conferir com o Dicionário aprovado antes de aprovar este ADR.**
+acompanha o Dicionário v1, com as alterações acima. A aprovação foi dada sem essa conferência; divergências encontradas depois entram como nova migration.
 
 ## Consequências
 Um único caminho para criar o banco. O CI recria o banco do zero a cada execução.

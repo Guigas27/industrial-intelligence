@@ -1,6 +1,6 @@
 # ADR-005 — Auditoria e idempotência
 
-- **Status:** Proposta — pendente de aprovação
+- **Status:** Aprovada em 2026-12-19 (Guilherme Costa de Almeida)
 - **Origem:** Auditoria Técnica, achados BD-10, BD-06, SEG-05, API-07; decisão DEC-10
 - **Implementado em:** `audit_logs` (migration 0001) e imutabilidade (migration 0002)
 

@@ -1,6 +1,6 @@
 # ADR-004 — Tokens e sessões
 
-- **Status:** Proposta — pendente de aprovação
+- **Status:** Aprovada em 2026-12-19 (Guilherme Costa de Almeida)
 - **Origem:** Auditoria Técnica, achados SEG-01, SEG-08, BD-02; decisão DEC-06
 - **Implementação:** etapa 3 (autenticação). Este ADR fixa o contrato; nada disso está implementado no T-001.
 
