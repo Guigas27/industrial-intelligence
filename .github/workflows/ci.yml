@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # Superusuário SOMENTE para criar banco e papéis. A aplicação e as migrations conectam como ii_app / ii_migrator.
+          POSTGRES_USER: ci_admin
+          POSTGRES_PASSWORD: ci_admin_password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci_admin"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: ci_admin
+      PGPASSWORD: ci_admin_password
+      REQUIRE_POSTGRES: "1"
+      TEST_DATABASE_ADMIN_URL: postgresql+psycopg://ci_admin:ci_admin_password@127.0.0.1:5432/postgres
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+
+      - name: 1. Instalar dependências
+        run: pip install -r requirements-dev.txt
+
+      - name: 2. Validar sintaxe Python
+        run: python -m compileall -q app migrations tests
+
+      - name: 3. Lint (ruff)
+        run: ruff check .
+
+      - name: 4. Testes unitários
+        run: pytest -q -m "not integration"
+
+      - name: 5. Criar banco, papéis e executar migrations do zero
+        run: |
+          psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE ii_ci"
+          psql -v ON_ERROR_STOP=1 -d ii_ci \
+            -v owner_password= -v migrator_password=ci_migrator_pw -v app_password=ci_app_pw \
+            -v worker_password=ci_worker_pw -v backup_password=ci_backup_pw \
+            -f ../infrastructure/postgres/roles.sql
+          export DATABASE_URL_MIGRATOR=postgresql+psycopg://ii_migrator:ci_migrator_pw@127.0.0.1:5432/ii_ci
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+
+      - name: 6. Verificar que ii_app não é superusuário nem tem BYPASSRLS
+        run: |
+          test "$(psql -d ii_ci -Atc "SELECT count(*) FROM pg_roles WHERE rolname IN ('ii_app','ii_worker','ii_migrator') AND (rolsuper OR rolbypassrls)")" = "0"
+          test "$(PGUSER=ii_app PGPASSWORD=ci_app_pw psql -d ii_ci -Atc "SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user")" = "f"
+
+      - name: "7. Testes de integração (PostgreSQL 16 real - esquema, papéis, RLS, migrations)"
+        run: pytest -q -m "integration and not isolation"
+
+      - name: 8. Testes de isolamento multiempresa (ISO)
+        run: pytest -q -m isolation

@@ -1,21 +1,42 @@
+# Todas as senhas vêm do arquivo .env (não versionado) ou do ambiente. Copie .env.example para .env.
+# O superusuário (POSTGRES_ADMIN_*) existe apenas para inicializar o banco e criar os papéis ii_*.
+# NENHUMA conexão da aplicação usa o superusuário (ADR-006).
 services:
   db:
     image: postgres:16-alpine
     container_name: industrial-intelligence-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: industrial_intelligence
-      POSTGRES_USER: industrial_user
-      POSTGRES_PASSWORD: industrial_local_password
+      POSTGRES_DB: ${POSTGRES_DB:?defina POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:?defina POSTGRES_ADMIN_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?defina POSTGRES_ADMIN_PASSWORD}
+      II_MIGRATOR_PASSWORD: ${II_MIGRATOR_PASSWORD:?defina II_MIGRATOR_PASSWORD}
+      II_APP_PASSWORD: ${II_APP_PASSWORD:?defina II_APP_PASSWORD}
+      II_WORKER_PASSWORD: ${II_WORKER_PASSWORD:?defina II_WORKER_PASSWORD}
+      II_BACKUP_PASSWORD: ${II_BACKUP_PASSWORD:?defina II_BACKUP_PASSWORD}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - industrial_intelligence_pgdata:/var/lib/postgresql/data
+      - ./infrastructure/postgres/roles.sql:/docker-entrypoint-initdb.d/roles.sql:ro
+      - ./infrastructure/postgres/init/01-roles.sh:/docker-entrypoint-initdb.d/01-roles.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U industrial_user -d industrial_intelligence"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
+
+  migrate:
+    build:
+      context: ./backend
+    container_name: industrial-intelligence-migrate
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      DATABASE_URL_MIGRATOR: postgresql+psycopg://ii_migrator:${II_MIGRATOR_PASSWORD:?defina II_MIGRATOR_PASSWORD}@db:5432/${POSTGRES_DB}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
 
   backend:
     build:
@@ -24,12 +45,14 @@ services:
     restart: unless-stopped
     environment:
       APP_ENV: development
-      DATABASE_URL: postgresql+psycopg://industrial_user:industrial_local_password@db:5432/industrial_intelligence
+      DATABASE_URL: postgresql+psycopg://ii_app:${II_APP_PASSWORD:?defina II_APP_PASSWORD}@db:5432/${POSTGRES_DB}
     ports:
       - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
 
 volumes:
   industrial_intelligence_pgdata:

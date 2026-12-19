@@ -1,9 +1,23 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.router import api_router
+from app.core.config import settings
+from app.db.session import get_engine
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    # ADR-006: com banco configurado, a API recusa iniciar se o papel for superusuário/BYPASSRLS.
+    if settings.database_url:
+        get_engine()
+    yield
+
 
 app = FastAPI(
+    lifespan=lifespan,
     title="Industrial Intelligence API",
     description="API inicial da plataforma Industrial Intelligence.",
     version="0.1.0",
